@@ -73,4 +73,40 @@ plt.show()
 ####### B 작업자 작업 수행 #######
 
 ''' 코드 작성 바랍니다 '''
+from xgboost import XGBClassifier
+from sklearn.metrics import accuracy_score
 
+xgb_model = XGBClassifier(
+    random_state=42,
+    eval_metric='mlogloss'
+)
+
+xgb_param_grid = {
+    'max_depth': [3, 5, 7, 9, 15],
+    'learning_rate': [0.1, 0.01, 0.001],
+    'n_estimators': [50, 100, 200, 300]
+}
+
+xgb_grid_search = GridSearchCV(
+    xgb_model,
+    xgb_param_grid,
+    cv=5,
+    scoring='accuracy'
+)
+
+xgb_grid_search.fit(X_train, y_train)
+
+xgb_best_model = xgb_grid_search.best_estimator_
+xgb_pred = xgb_best_model.predict(X_test)
+xgb_accuracy = accuracy_score(y_test, xgb_pred)
+
+print('Best parameters:', xgb_grid_search.best_params_)
+print('Best accuracy:', xgb_grid_search.best_score_)
+
+plt.figure(figsize=(16, 7))
+plt.bar(X.columns, xgb_best_model.feature_importances_)
+plt.title('Feature Importance')
+plt.xlabel('Feature')
+plt.ylabel('importance')
+plt.xticks(rotation=45)
+plt.show()
