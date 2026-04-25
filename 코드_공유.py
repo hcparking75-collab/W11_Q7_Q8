@@ -33,7 +33,41 @@ X_train, X_test, y_train, y_test = train_test_split(
 ####### A 작업자 작업 수행 #######
 
 ''' 코드 작성 바랍니다 '''
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
 
+dt_model = DecisionTreeClassifier(random_state=42)
+
+dt_param_grid = {
+    'criterion': ['gini', 'entropy'],
+    'max_depth': [2, 5],
+    'min_samples_split': [2, 10],
+    'min_samples_leaf': [1, 2, 4]
+}
+
+dt_grid_search = GridSearchCV(
+    dt_model,
+    dt_param_grid,
+    cv=5,
+    scoring='accuracy'
+)
+
+dt_grid_search.fit(X_train, y_train)
+
+dt_best_model = dt_grid_search.best_estimator_
+dt_pred = dt_best_model.predict(X_test)
+dt_accuracy = accuracy_score(y_test, dt_pred)
+
+print('Best Hyper-parameter', dt_grid_search.best_params_)
+print('Best Score', dt_grid_search.best_score_)
+
+plt.figure(figsize=(16, 7))
+plt.bar(X.columns, dt_best_model.feature_importances_)
+plt.title('Feature Importance')
+plt.xlabel('Feature')
+plt.ylabel('importances')
+plt.xticks(rotation=45)
+plt.show()
 
 
 ####### B 작업자 작업 수행 #######
